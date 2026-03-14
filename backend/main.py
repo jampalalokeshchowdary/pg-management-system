@@ -1,4 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy import create_engine, Column, Integer, String, Date, DateTime, Boolean, Text, Enum, ForeignKey, func, and_
@@ -23,6 +25,7 @@ ACCESS_TOKEN_EXPIRE_HOURS = 8
 
 # ─── App Setup ───────────────────────────────
 app = FastAPI(title="PG Management API", version="1.0.0")
+app.mount("/static", StaticFiles(directory="frontend"), name="static")
 
 app.add_middleware(
     CORSMiddleware,
@@ -199,8 +202,8 @@ def get_rooms(sharing_type: Optional[str] = None, db: Session = Depends(get_db),
              "monthly_rent": float(r.monthly_rent), "amenities": r.amenities,
              "is_active": r.is_active} for r in rooms]
 @app.get("/")
-def home():
-    return {"message": "PG Management API is running"}
+def serve_frontend():
+    return FileResponse("frontend/index.html")
 
 @app.post("/api/rooms", tags=["Rooms"])
 def create_room(room: RoomCreate, db: Session = Depends(get_db), user=Depends(get_current_user)):
