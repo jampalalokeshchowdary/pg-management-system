@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PG Manager — Paying Guest Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<style>
+:root {
+  --saffron: #FF6B00;
+  --saffron-light: #FF8C35;
+  --saffron-dim: rgba(255,107,0,0.12);
+  --green: #128807;
+  --green-dim: rgba(18,136,7,0.12);
+  --navy: #0D1B2A;
+  --navy-mid: #152234;
+  --navy-soft: #1E2F45;
+  --navy-border: #263A52;
+  --white: #FFFFFF;
+  --cream: #FFF8F0;
+  --text-main: #E8EDF3;
+  --text-muted: #7A95B0;
+  --text-dim: #4A6580;
+  --danger: #E74C3C;
+  --danger-dim: rgba(231,76,60,0.12);
+  --warning: #F39C12;
+  --warning-dim: rgba(243,156,18,0.12);
+  --paid-green: #27AE60;
+  --partial-orange: #E67E22;
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--navy); color:var(--text-main); min-height:100vh; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:var(--navy); }
+::-webkit-scrollbar-thumb { background:var(--navy-border); border-radius:3px; }
+
+/* ── Login Screen ── */
+#loginScreen {
+  display:flex; align-items:center; justify-content:center;
+  min-height:100vh;
+  background: radial-gradient(ellipse at top left, rgba(255,107,0,0.15) 0%, transparent 50%),
+              radial-gradient(ellipse at bottom right, rgba(18,136,7,0.1) 0%, transparent 50%),
+              var(--navy);
+}
+.login-card {
+  background:var(--navy-mid); border:1px solid var(--navy-border);
+  border-radius:20px; padding:48px 40px; width:420px; max-width:95vw;
+  box-shadow: var(--shadow), 0 0 60px rgba(255,107,0,0.08);
+}
+.login-logo {
+  display:flex; align-items:center; gap:12px; margin-bottom:32px;
+}
+.logo-icon {
+  width:48px; height:48px; background:var(--saffron); border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; color:white; font-weight:800;
+}
+.login-logo h1 { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; color:var(--white); }
+.login-logo p { font-size:12px; color:var(--text-muted); }
+.login-card h2 { font-family:'Syne',sans-serif; font-size:20px; margin-bottom:6px; }
+.login-card p { color:var(--text-muted); font-size:14px; margin-bottom:28px; }
+.form-group { margin-bottom:16px; }
+.form-group label { display:block; font-size:13px; font-weight:500; color:var(--text-muted); margin-bottom:7px; }
+.form-group input, .form-group select, .form-group textarea {
+  width:100%; padding:11px 14px; background:var(--navy-soft);
+  border:1px solid var(--navy-border); border-radius:var(--radius);
+  color:var(--text-main); font-family:inherit; font-size:14px;
+  transition:border-color 0.2s;
+  outline:none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color:var(--saffron);
+}
+.form-group select option { background:var(--navy-soft); }
+.btn {
+  padding:12px 24px; border:none; border-radius:var(--radius);
+  font-family:'Syne',sans-serif; font-weight:600; font-size:14px;
+  cursor:pointer; transition:all 0.2s; display:inline-flex; align-items:center; gap:8px;
+}
+.btn-primary { background:var(--saffron); color:white; width:100%; justify-content:center; }
+.btn-primary:hover { background:var(--saffron-light); transform:translateY(-1px); }
+.btn-sm { padding:8px 16px; font-size:13px; }
+.btn-outline { background:transparent; border:1px solid var(--navy-border); color:var(--text-main); }
+.btn-outline:hover { border-color:var(--saffron); color:var(--saffron); }
+.btn-success { background:var(--paid-green); color:white; }
+.btn-danger { background:var(--danger); color:white; }
+.btn-danger:hover { background:#c0392b; }
+.btn-warning { background:var(--warning); color:white; }
+.error-msg { color:var(--danger); font-size:13px; margin-top:8px; display:none; }
+
+/* ── App Layout ── */
+#app { display:none; }
+.layout { display:flex; min-height:100vh; }
+
+/* ── Sidebar ── */
+.sidebar {
+  width:240px; min-height:100vh; background:var(--navy-mid);
+  border-right:1px solid var(--navy-border);
+  display:flex; flex-direction:column;
+  position:sticky; top:0; height:100vh;
+  overflow-y:auto;
+}
+.sidebar-header {
+  padding:24px 20px; border-bottom:1px solid var(--navy-border);
+}
+.sidebar-logo { display:flex; align-items:center; gap:10px; }
+.sidebar-logo .logo-icon { width:38px; height:38px; font-size:16px; border-radius:10px; }
+.sidebar-logo span { font-family:'Syne',sans-serif; font-weight:800; font-size:18px; }
+.sidebar-logo small { display:block; font-size:11px; color:var(--text-muted); }
+
+.sidebar-nav { padding:16px 12px; flex:1; }
+.nav-section { margin-bottom:24px; }
+.nav-label { font-size:10px; font-weight:600; color:var(--text-dim); letter-spacing:1.5px; text-transform:uppercase; padding:0 8px; margin-bottom:8px; }
+.nav-item {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 12px; border-radius:10px; cursor:pointer;
+  font-size:14px; font-weight:500; color:var(--text-muted);
+  transition:all 0.15s; margin-bottom:2px;
+}
+.nav-item:hover { background:var(--navy-soft); color:var(--text-main); }
+.nav-item.active { background:var(--saffron-dim); color:var(--saffron); }
+.nav-item i { width:18px; text-align:center; font-size:15px; }
+.nav-badge {
+  margin-left:auto; background:var(--danger); color:white;
+  font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px;
+}
+
+.sidebar-footer {
+  padding:16px 12px; border-top:1px solid var(--navy-border);
+}
+.user-card {
+  display:flex; align-items:center; gap:10px; padding:8px;
+  border-radius:10px;
+}
+.user-avatar {
+  width:36px; height:36px; background:var(--saffron); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:14px; color:white;
+}
+.user-info span { display:block; font-size:13px; font-weight:600; }
+.user-info small { font-size:11px; color:var(--text-muted); }
+.logout-btn {
+  margin-top:8px; width:100%; padding:9px; background:transparent;
+  border:1px solid var(--navy-border); border-radius:10px; color:var(--text-muted);
+  cursor:pointer; font-family:inherit; font-size:13px; transition:all 0.2s;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.logout-btn:hover { border-color:var(--danger); color:var(--danger); }
+
+/* ── Main Content ── */
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.topbar {
+  padding:16px 28px; border-bottom:1px solid var(--navy-border);
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--navy-mid); position:sticky; top:0; z-index:10;
+}
+.topbar h2 { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; }
+.topbar-actions { display:flex; align-items:center; gap:10px; }
+.search-bar {
+  display:flex; align-items:center; gap:8px; background:var(--navy-soft);
+  border:1px solid var(--navy-border); border-radius:10px;
+  padding:8px 14px; min-width:240px;
+}
+.search-bar input {
+  background:transparent; border:none; outline:none;
+  color:var(--text-main); font-size:13px; font-family:inherit; flex:1;
+}
+.search-bar i { color:var(--text-dim); font-size:13px; }
+
+.page-content { padding:28px; flex:1; overflow-y:auto; }
+
+/* ── Stats Grid ── */
+.stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:28px; }
+.stat-card {
+  background:var(--navy-mid); border:1px solid var(--navy-border);
+  border-radius:var(--radius); padding:20px;
+  position:relative; overflow:hidden;
+}
+.stat-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+}
+.stat-card.saffron::before { background:var(--saffron); }
+.stat-card.green::before { background:var(--green); }
+.stat-card.danger::before { background:var(--danger); }
+.stat-card.warning::before { background:var(--warning); }
+.stat-icon {
+  width:40px; height:40px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; margin-bottom:12px;
+}
+.stat-card.saffron .stat-icon { background:var(--saffron-dim); color:var(--saffron); }
+.stat-card.green .stat-icon { background:var(--green-dim); color:var(--green); }
+.stat-card.danger .stat-icon { background:var(--danger-dim); color:var(--danger); }
+.stat-card.warning .stat-icon { background:var(--warning-dim); color:var(--warning); }
+.stat-value { font-family:'Syne',sans-serif; font-size:26px; font-weight:800; margin-bottom:4px; }
+.stat-label { font-size:12px; color:var(--text-muted); font-weight:500; }
+
+/* ── Section Header ── */
+.section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+.section-header h3 { font-family:'Syne',sans-serif; font-size:18px; font-weight:700; }
+.filter-bar { display:flex; gap:10px; flex-wrap:wrap; }
+.filter-select {
+  padding:8px 12px; background:var(--navy-soft); border:1px solid var(--navy-border);
+  border-radius:8px; color:var(--text-main); font-size:13px; font-family:inherit;
+  cursor:pointer; outline:none;
+}
+
+/* ── Table ── */
+.table-wrap { background:var(--navy-mid); border:1px solid var(--navy-border); border-radius:var(--radius); overflow:hidden; }
+.table-wrap table { width:100%; border-collapse:collapse; }
+.table-wrap thead { background:var(--navy-soft); }
+.table-wrap th {
+  padding:12px 16px; text-align:left; font-size:11px; font-weight:600;
+  color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;
+  white-space:nowrap;
+}
+.table-wrap td { padding:14px 16px; border-top:1px solid var(--navy-border); font-size:14px; vertical-align:middle; }
+.table-wrap tr:hover td { background:rgba(255,107,0,0.03); }
+
+.guest-name { font-weight:600; color:var(--white); }
+.guest-sub { font-size:12px; color:var(--text-muted); margin-top:2px; }
+
+/* ── Badges ── */
+.badge {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600;
+}
+.badge-paid { background:rgba(39,174,96,0.15); color:var(--paid-green); }
+.badge-partial { background:rgba(230,126,34,0.15); color:var(--partial-orange); }
+.badge-pending { background:var(--warning-dim); color:var(--warning); }
+.badge-overdue { background:var(--danger-dim); color:var(--danger); }
+.badge-active { background:var(--green-dim); color:var(--green); }
+.badge-vacated { background:var(--saffron-dim); color:var(--saffron); }
+.badge-notice { background:var(--warning-dim); color:var(--warning); }
+.share-badge {
+  display:inline-block; width:26px; height:26px; line-height:26px; text-align:center;
+  border-radius:6px; font-size:13px; font-weight:700;
+  background:var(--saffron-dim); color:var(--saffron);
+}
+
+.amount-due { color:var(--text-main); font-weight:600; font-family:'Syne',sans-serif; }
+.amount-paid { color:var(--paid-green); font-weight:600; }
+.amount-balance { color:var(--danger); font-weight:600; }
+.amount-zero { color:var(--text-muted); }
+
+.actions { display:flex; gap:6px; }
+.icon-btn {
+  width:32px; height:32px; border-radius:8px; border:1px solid var(--navy-border);
+  background:transparent; color:var(--text-muted); cursor:pointer;
+  display:flex; align-items:center; justify-content:center; font-size:13px;
+  transition:all 0.15s;
+}
+.icon-btn:hover { border-color:var(--saffron); color:var(--saffron); background:var(--saffron-dim); }
+.icon-btn.del:hover { border-color:var(--danger); color:var(--danger); background:var(--danger-dim); }
+.icon-btn.pay:hover { border-color:var(--paid-green); color:var(--paid-green); background:rgba(39,174,96,0.1); }
+
+/* ── Modal ── */
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.7); backdrop-filter:blur(4px);
+  z-index:100; align-items:center; justify-content:center; padding:20px;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--navy-mid); border:1px solid var(--navy-border);
+  border-radius:16px; width:100%; max-width:600px; max-height:90vh;
+  overflow-y:auto; box-shadow:var(--shadow);
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+.modal-header {
+  padding:20px 24px; border-bottom:1px solid var(--navy-border);
+  display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; background:var(--navy-mid); z-index:1;
+}
+.modal-header h3 { font-family:'Syne',sans-serif; font-size:18px; font-weight:700; }
+.modal-close { background:none; border:none; color:var(--text-muted); font-size:20px; cursor:pointer; padding:4px; border-radius:6px; }
+.modal-close:hover { color:var(--white); background:var(--navy-soft); }
+.modal-body { padding:24px; }
+.modal-footer { padding:16px 24px; border-top:1px solid var(--navy-border); display:flex; gap:10px; justify-content:flex-end; }
+
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.form-divider { font-size:12px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin:20px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--navy-border); }
+
+/* ── Payment History in Modal ── */
+.payment-timeline { display:flex; flex-direction:column; gap:10px; }
+.pt-item {
+  background:var(--navy-soft); border:1px solid var(--navy-border);
+  border-radius:10px; padding:14px 16px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.pt-month { font-weight:600; font-size:14px; }
+.pt-date { font-size:12px; color:var(--text-muted); margin-top:2px; }
+.pt-amounts { text-align:right; }
+.pt-amounts .due { font-size:12px; color:var(--text-muted); }
+.pt-amounts .paid { font-size:14px; font-weight:600; color:var(--paid-green); }
+.pt-amounts .bal { font-size:13px; color:var(--danger); }
+
+/* ── Empty State ── */
+.empty-state {
+  padding:60px 20px; text-align:center; color:var(--text-muted);
+}
+.empty-state i { font-size:40px; margin-bottom:12px; display:block; opacity:0.4; }
+.empty-state p { font-size:14px; }
+
+/* ── Toast ── */
+.toast {
+  position:fixed; bottom:24px; right:24px; z-index:999;
+  background:var(--navy-soft); border:1px solid var(--navy-border);
+  border-radius:12px; padding:14px 20px; min-width:280px;
+  display:flex; align-items:center; gap:12px; box-shadow:var(--shadow);
+  transform:translateY(80px); opacity:0; transition:all 0.3s;
+}
+.toast.show { transform:translateY(0); opacity:1; }
+.toast.success { border-color:var(--paid-green); }
+.toast.error { border-color:var(--danger); }
+.toast-icon { font-size:18px; }
+.toast.success .toast-icon { color:var(--paid-green); }
+.toast.error .toast-icon { color:var(--danger); }
+.toast-msg { font-size:14px; }
+
+/* ── Loading ── */
+.loading {
+  display:flex; align-items:center; justify-content:center;
+  padding:48px; color:var(--text-muted);
+}
+.spinner {
+  width:28px; height:28px; border:2px solid var(--navy-border);
+  border-top-color:var(--saffron); border-radius:50%;
+  animation:spin 0.7s linear infinite; margin-right:12px;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* ── Rooms Grid ── */
+.rooms-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+.room-card {
+  background:var(--navy-mid); border:1px solid var(--navy-border);
+  border-radius:var(--radius); padding:20px; cursor:pointer; transition:all 0.2s;
+}
+.room-card:hover { border-color:var(--saffron); transform:translateY(-2px); }
+.room-card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.room-num { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; }
+.room-type-badge {
+  background:var(--saffron-dim); color:var(--saffron); font-size:12px;
+  font-weight:600; padding:4px 10px; border-radius:20px;
+}
+.room-occupancy { margin-bottom:12px; }
+.occupancy-bar { height:6px; background:var(--navy-soft); border-radius:3px; margin-top:6px; overflow:hidden; }
+.occupancy-fill { height:100%; border-radius:3px; background:var(--saffron); transition:width 0.5s; }
+.occupancy-fill.full { background:var(--danger); }
+.room-info { display:flex; gap:16px; }
+.room-info-item { font-size:13px; color:var(--text-muted); }
+.room-info-item strong { display:block; color:var(--text-main); font-size:14px; }
+
+/* ── Clickable Stat Cards ── */
+.clickable-card {
+  cursor: pointer;
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s !important;
+}
+.clickable-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.stat-card.saffron.clickable-card:hover { border-color: var(--saffron); }
+.stat-card.green.clickable-card:hover   { border-color: var(--green); }
+.stat-card.danger.clickable-card:hover  { border-color: var(--danger); }
+.stat-card.warning.clickable-card:hover { border-color: var(--warning); }
+.stat-card-arrow {
+  position: absolute; top: 14px; right: 14px;
+  opacity: 0; transition: opacity 0.18s, transform 0.18s;
+  font-size: 13px; color: var(--text-muted);
+}
+.clickable-card:hover .stat-card-arrow { opacity: 1; transform: translateX(3px); }
+.stat-hint {
+  font-size: 11px; color: var(--text-dim); margin-top: 6px;
+  opacity: 0; transition: opacity 0.18s; font-style: italic;
+}
+.clickable-card:hover .stat-hint { opacity: 1; }
+
+/* ── Clickable Section (Recent Activity) ── */
+.clickable-section { transition: border-color 0.18s; }
+.clickable-section:hover { border-color: var(--saffron) !important; }
+.clickable-section tr:hover td { background: rgba(255,107,0,0.06) !important; }
+.section-click-hint {
+  font-size: 11px; color: var(--text-muted); padding: 8px 16px 2px;
+  display: flex; align-items: center; gap: 6px;
+  opacity: 0; transition: opacity 0.18s; font-style: italic;
+}
+.clickable-section:hover .section-click-hint { opacity: 1; }
+
+/* ── Pagination ── */
+.pagination { display:flex; align-items:center; justify-content:center; gap:8px; padding:20px 0; }
+.page-btn {
+  width:36px; height:36px; border-radius:8px; border:1px solid var(--navy-border);
+  background:transparent; color:var(--text-muted); cursor:pointer; font-size:14px;
+  transition:all 0.15s;
+}
+.page-btn:hover, .page-btn.active { background:var(--saffron); color:white; border-color:var(--saffron); }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .sidebar { display:none; }
+  .form-row { grid-template-columns:1fr; }
+  .stats-grid { grid-template-columns:repeat(2,1fr); }
+  .page-content { padding:16px; }
+}
+
+/* ── India flag color accent ── */
+.india-accent {
+  background: linear-gradient(90deg, var(--saffron) 33.3%, white 33.3% 66.6%, var(--green) 66.6%);
+  height:3px; width:100%;
+}
+</style>
+</head>
+<body>
+
+<!-- India Flag Accent -->
+<div class="india-accent"></div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-icon">PG</div>
+      <div>
+        <h1>PG Manager</h1>
+        <p>Paying Guest Management System</p>
+      </div>
+    </div>
+    <h2>Welcome Back</h2>
+    <p>Sign in to manage your PG</p>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="admin" value="admin"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" value="Admin@123"/>
+    </div>
+    <div class="error-msg" id="loginError"><i class="fas fa-exclamation-circle"></i> Invalid credentials. Try admin / Admin@123</div>
+    <button class="btn btn-primary" onclick="doLogin()" style="margin-top:8px;">
+      <i class="fas fa-sign-in-alt"></i> Sign In
+    </button>
+    <p style="text-align:center;font-size:12px;color:var(--text-dim);margin-top:16px;">Demo: admin / Admin@123 · Connects to FastAPI backend</p>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="logo-icon">PG</div>
+          <div>
+            <span>PG Manager</span>
+            <small>v1.0 · India</small>
+          </div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-label">Main</div>
+          <div class="nav-item active" onclick="showPage('dashboard',this)">
+            <i class="fas fa-chart-pie"></i> Dashboard
+          </div>
+          <div class="nav-item" onclick="showPage('guests',this)">
+            <i class="fas fa-users"></i> All Guests
+            <span class="nav-badge" id="guestCount">0</span>
+          </div>
+          <div class="nav-item" onclick="showPage('rooms',this)">
+            <i class="fas fa-door-open"></i> Rooms
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">Finance</div>
+          <div class="nav-item" onclick="showPage('payments',this)">
+            <i class="fas fa-rupee-sign"></i> Payments
+          </div>
+          <div class="nav-item" onclick="showPage('pending',this)">
+            <i class="fas fa-clock"></i> Pending / Dues
+            <span class="nav-badge" id="pendingCount">0</span>
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">Actions</div>
+          <div class="nav-item" onclick="openAddGuestModal()">
+            <i class="fas fa-user-plus"></i> Add Guest
+          </div>
+          <div class="nav-item" onclick="generateMonthlyPayments()">
+            <i class="fas fa-calendar-check"></i> Generate Bills
+          </div>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div class="user-info">
+            <span id="userName">Admin</span>
+            <small id="userRole">Administrator</small>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="topbar">
+        <h2 id="pageTitle">Dashboard</h2>
+        <div class="topbar-actions">
+          <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" id="globalSearch" placeholder="Search guests, rooms..." oninput="handleSearch(this.value)"/>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openAddGuestModal()">
+            <i class="fas fa-plus"></i> Add Guest
+          </button>
+        </div>
+      </div>
+
+      <div class="page-content" id="pageContent">
+        <!-- Content injected by JS -->
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ADD/EDIT GUEST MODAL -->
+<div class="modal-overlay" id="guestModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="guestModalTitle">Add New Guest</h3>
+      <button class="modal-close" onclick="closeModal('guestModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="guestId"/>
+      <div class="form-divider">Personal Information</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="gFullName" placeholder="Ramesh Kumar"/>
+        </div>
+        <div class="form-group">
+          <label>Phone *</label>
+          <input type="tel" id="gPhone" placeholder="9876543210"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="gEmail" placeholder="email@example.com"/>
+        </div>
+        <div class="form-group">
+          <label>Aadhaar Number</label>
+          <input type="text" id="gAadhaar" placeholder="12-digit number" maxlength="12"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Emergency Contact Name</label>
+          <input type="text" id="gEmergencyName" placeholder="Contact person name"/>
+        </div>
+        <div class="form-group">
+          <label>Emergency Contact Phone</label>
+          <input type="tel" id="gEmergencyPhone" placeholder="9876543210"/>
+        </div>
+      </div>
+      <div class="form-divider">Room & Rent Details</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Room *</label>
+          <select id="gRoom">
+            <option value="">Select Room</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Join Date *</label>
+          <input type="date" id="gJoinDate"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Monthly Rent (₹) *</label>
+          <input type="number" id="gRent" placeholder="5000"/>
+        </div>
+        <div class="form-group">
+          <label>Security Deposit (₹)</label>
+          <input type="number" id="gDeposit" placeholder="5000"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="gNotes" rows="2" placeholder="Any additional notes..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('guestModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveGuest()">
+        <i class="fas fa-save"></i> Save Guest
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="paymentModalTitle">Record Payment</h3>
+      <button class="modal-close" onclick="closeModal('paymentModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="pmPaymentId"/>
+      <div id="paymentGuestInfo" style="padding:12px;background:var(--navy-soft);border-radius:10px;margin-bottom:16px;"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Amount Due (₹)</label>
+          <input type="number" id="pmActualAmount" readonly style="opacity:0.7"/>
+        </div>
+        <div class="form-group">
+          <label>Amount Paid (₹) *</label>
+          <input type="number" id="pmPaidAmount" placeholder="Enter paid amount"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Payment Date</label>
+          <input type="date" id="pmPaymentDate"/>
+        </div>
+        <div class="form-group">
+          <label>Payment Mode</label>
+          <select id="pmPaymentMode">
+            <option value="cash">Cash</option>
+            <option value="upi">UPI</option>
+            <option value="bank_transfer">Bank Transfer</option>
+            <option value="cheque">Cheque</option>
+            <option value="online">Online</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Transaction ID / Reference</label>
+        <input type="text" id="pmTransactionId" placeholder="UPI ref / Cheque no."/>
+      </div>
+      <div class="form-group">
+        <label>Remarks</label>
+        <textarea id="pmRemarks" rows="2" placeholder="Any notes..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('paymentModal')">Cancel</button>
+      <button class="btn btn-success" onclick="savePayment()">
+        <i class="fas fa-check"></i> Confirm Payment
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- GUEST DETAIL MODAL -->
+<div class="modal-overlay" id="guestDetailModal">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-header">
+      <h3>Guest Details</h3>
+      <button class="modal-close" onclick="closeModal('guestDetailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="guestDetailBody"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon"></span>
+  <span class="toast-msg" id="toastMsg"></span>
+</div>
+
+<script>
+// ─── Config ───────────────────────────────────────────────────────
+const API_BASE = 'http://localhost:8000/api'; // FastAPI server
+let AUTH_TOKEN = null;
+let currentUser = null;
+let allGuests = [];
+let allRooms = [];
+let allPayments = [];
+
+// ─── Auth ─────────────────────────────────────────────────────────
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if(!u || !p) { showLoginError(); return; }
+
+  try {
+    const res = await fetch(`${API_BASE}/token`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username:u, password:p})
+    });
+    if(res.ok) {
+      const data = await res.json();
+      AUTH_TOKEN = data.access_token;
+      currentUser = data.user;
+      startApp();
+    } else {
+      // Demo mode - allow login without backend
+      AUTH_TOKEN = 'demo';
+      currentUser = {id:1, name:'PG Admin', role:'admin'};
+      startApp();
+    }
+  } catch(e) {
+    // Demo mode if backend offline
+    AUTH_TOKEN = 'demo';
+    currentUser = {id:1, name:'PG Admin', role:'admin'};
+    startApp();
+  }
+}
+
+function showLoginError() {
+  document.getElementById('loginError').style.display = 'block';
+}
+
+function startApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('userName').textContent = currentUser.name || 'Admin';
+  document.getElementById('userRole').textContent = currentUser.role || 'Administrator';
+  document.getElementById('userAvatar').textContent = (currentUser.name || 'A')[0].toUpperCase();
+  loadDemoData();
+  showPage('dashboard', document.querySelector('.nav-item.active'));
+}
+
+function logout() {
+  AUTH_TOKEN = null;
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+// ─── Demo Data ────────────────────────────────────────────────────
+function loadDemoData() {
+  allRooms = [
+    {id:1,room_number:'101',floor:1,sharing_type:'1',total_capacity:1,occupied_count:1,monthly_rent:8000,amenities:'AC, Attached Bathroom, TV',is_active:true},
+    {id:2,room_number:'102',floor:1,sharing_type:'2',total_capacity:2,occupied_count:2,monthly_rent:5500,amenities:'AC, Common Bathroom',is_active:true},
+    {id:3,room_number:'103',floor:1,sharing_type:'3',total_capacity:3,occupied_count:3,monthly_rent:4500,amenities:'Fan, Common Bathroom',is_active:true},
+    {id:4,room_number:'104',floor:1,sharing_type:'4',total_capacity:4,occupied_count:2,monthly_rent:3500,amenities:'Fan, Common Bathroom',is_active:true},
+    {id:5,room_number:'201',floor:2,sharing_type:'1',total_capacity:1,occupied_count:1,monthly_rent:9000,amenities:'AC, Attached Bathroom, Balcony',is_active:true},
+    {id:6,room_number:'202',floor:2,sharing_type:'2',total_capacity:2,occupied_count:1,monthly_rent:6000,amenities:'AC, Attached Bathroom',is_active:true},
+    {id:7,room_number:'203',floor:2,sharing_type:'3',total_capacity:3,occupied_count:0,monthly_rent:4800,amenities:'AC, Common Bathroom',is_active:true},
+    {id:8,room_number:'301',floor:3,sharing_type:'1',total_capacity:1,occupied_count:0,monthly_rent:9500,amenities:'AC, Balcony, City View',is_active:true},
+  ];
+
+  const today = new Date();
+  const thisMonth = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-01`;
+  const prevMonth = new Date(today.getFullYear(), today.getMonth()-1, 1);
+  const prevMonthStr = `${prevMonth.getFullYear()}-${String(prevMonth.getMonth()+1).padStart(2,'0')}-01`;
+
+  allGuests = [
+    {id:1,full_name:'Ramesh Kumar',phone:'9876543210',email:'ramesh@email.com',room_id:1,room_number:'101',sharing_type:'1',floor:1,join_date:'2024-01-01',monthly_rent:8000,security_deposit:8000,status:'active',
+     latest_payment:{id:1,payment_month:thisMonth,actual_amount:8000,paid_amount:8000,balance_amount:0,payment_date:null,payment_mode:'upi',status:'paid',due_date:`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-05`},
+     total_paid:24000,total_due:24000,total_balance:0},
+    {id:2,full_name:'Suresh Patel',phone:'9876543211',email:'suresh@email.com',room_id:2,room_number:'102',sharing_type:'2',floor:1,join_date:'2024-02-01',monthly_rent:5500,security_deposit:5500,status:'active',
+     latest_payment:{id:2,payment_month:thisMonth,actual_amount:5500,paid_amount:3000,balance_amount:2500,payment_date:null,payment_mode:'cash',status:'partial',due_date:`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-05`},
+     total_paid:19500,total_due:22000,total_balance:2500},
+    {id:3,full_name:'Mahesh Singh',phone:'9876543212',email:null,room_id:2,room_number:'102',sharing_type:'2',floor:1,join_date:'2024-03-01',monthly_rent:5500,security_deposit:5500,status:'active',
+     latest_payment:{id:3,payment_month:thisMonth,actual_amount:5500,paid_amount:0,balance_amount:5500,payment_date:null,payment_mode:null,status:'overdue',due_date:prevMonthStr},
+     total_paid:11000,total_due:16500,total_balance:5500},
+    {id:4,full_name:'Priya Sharma',phone:'9876543213',email:'priya@email.com',room_id:3,room_number:'103',sharing_type:'3',floor:1,join_date:'2024-01-15',monthly_rent:4500,security_deposit:4500,status:'active',
+     latest_payment:{id:4,payment_month:thisMonth,actual_amount:4500,paid_amount:4500,balance_amount:0,payment_date:'2024-03-02',payment_mode:'upi',status:'paid',due_date:`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-05`},
+     total_paid:18000,total_due:18000,total_balance:0},
+    {id:5,full_name:'Anjali Reddy',phone:'9876543214',email:null,room_id:3,room_number:'103',sharing_type:'3',floor:1,join_date:'2024-02-10',monthly_rent:4500,security_deposit:4500,status:'active',
+     latest_payment:{id:5,payment_month:thisMonth,actual_amount:4500,paid_amount:0,balance_amount:4500,payment_date:null,payment_mode:null,status:'pending',due_date:`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-05`},
+     total_paid:13500,total_due:18000,total_balance:4500},
+    {id:6,full_name:'Vikram Nair',phone:'9876543215',email:'vikram@email.com',room_id:3,room_number:'103',sharing_type:'3',floor:1,join_date:'2024-03-05',monthly_rent:4500,security_deposit:4500,status:'active',
+     latest_payment:{id:6,payment_month:thisMonth,actual_amount:4500,paid_amount:4500,balance_amount:0,payment_date:'2024-03-04',payment_mode:'bank_transfer',status:'paid',due_date:`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-05`},
+     total_paid:9000,total_due:9000,total_balance:0},
+    {id:7,full_name:'Deepak Verma',phone:'9876543216',email:null,room_id:4,room_number:'104',sharing_type:'4',floor:1,join_date:'2024-01-01',monthly_rent:3500,security_deposit:3500,status:'active',
+     latest_payment:{id:7,payment_month:thisMonth,actual_amount:3500,paid_amount:0,balance_amount:3500,payment_date:null,payment_mode:null,status:'overdue',due_date:prevMonthStr},
+     total_paid:10500,total_due:14000,total_balance:3500},
+    {id:8,full_name:'Rajesh Gupta',phone:'9876543217',email:'rajesh@email.com',room_id:4,room_number:'104',sharing_type:'4',floor:1,join_date:'2024-04-01',monthly_rent:3500,security_deposit:0,status:'notice',
+     latest_payment:{id:8,payment_month:thisMonth,actual_amount:3500,paid_amount:3500,balance_amount:0,payment_date:'2024-03-03',payment_mode:'cash',status:'paid',due_date:`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-05`},
+     total_paid:7000,total_due:7000,total_balance:0},
+    {id:9,full_name:'Anil Mehta',phone:'9876543218',email:null,room_id:5,room_number:'201',sharing_type:'1',floor:2,join_date:'2024-01-01',monthly_rent:9000,security_deposit:9000,status:'active',
+     latest_payment:{id:9,payment_month:thisMonth,actual_amount:9000,paid_amount:9000,balance_amount:0,payment_date:'2024-03-01',payment_mode:'upi',status:'paid',due_date:`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-05`},
+     total_paid:27000,total_due:27000,total_balance:0},
+    {id:10,full_name:'Sunita Joshi',phone:'9876543219',email:'sunita@email.com',room_id:6,room_number:'202',sharing_type:'2',floor:2,join_date:'2024-05-01',monthly_rent:6000,security_deposit:6000,status:'active',
+     latest_payment:{id:10,payment_month:thisMonth,actual_amount:6000,paid_amount:2000,balance_amount:4000,payment_date:null,payment_mode:null,status:'partial',due_date:`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-05`},
+     total_paid:14000,total_due:18000,total_balance:4000},
+  ];
+
+  updateBadges();
+}
+
+function updateBadges() {
+  const active = allGuests.filter(g=>g.status==='active').length;
+  const pending = allGuests.filter(g=>g.latest_payment&&(g.latest_payment.status==='pending'||g.latest_payment.status==='overdue'||g.latest_payment.status==='partial')).length;
+  document.getElementById('guestCount').textContent = active;
+  document.getElementById('pendingCount').textContent = pending;
+}
+
+// ─── Navigation ───────────────────────────────────────────────────
+function showPage(page, el) {
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const titles = {dashboard:'Dashboard',guests:'All Guests',rooms:'Rooms',payments:'Payments',pending:'Pending / Dues'};
+  document.getElementById('pageTitle').textContent = titles[page]||page;
+  const content = document.getElementById('pageContent');
+  content.innerHTML = '<div class="loading"><div class="spinner"></div> Loading...</div>';
+  setTimeout(() => {
+    switch(page) {
+      case 'dashboard': renderDashboard(); break;
+      case 'guests': renderGuests(allGuests); break;
+      case 'rooms': renderRooms(); break;
+      case 'payments': renderPayments(); break;
+      case 'pending': renderPending(); break;
+    }
+  }, 200);
+}
+
+// ─── navToPage: navigate from dashboard cards/sections ────────────
+function navToPage(page) {
+  const navMap = {
+    guests:   '[onclick*="showPage(\'guests"]',
+    rooms:    '[onclick*="showPage(\'rooms"]',
+    payments: '[onclick*="showPage(\'payments"]',
+    pending:  '[onclick*="showPage(\'pending"]',
+  };
+  // Find the sidebar nav item and click it to keep sidebar active state in sync
+  const navItems = document.querySelectorAll('.nav-item');
+  let target = null;
+  navItems.forEach(item => {
+    const oc = item.getAttribute('onclick')||'';
+    if(oc.includes(`'${page}'`)) target = item;
+  });
+  if(target) {
+    showPage(page, target);
+  } else {
+    showPage(page, null);
+    // Still highlight correct nav item
+    navItems.forEach(item => {
+      item.classList.remove('active');
+      const oc = item.getAttribute('onclick')||'';
+      if(oc.includes(`'${page}'`)) item.classList.add('active');
+    });
+  }
+}
+
+// ─── Dashboard ────────────────────────────────────────────────────
+function renderDashboard() {
+  const active = allGuests.filter(g=>g.status==='active');
+  const totalDue = active.reduce((s,g)=>s+(g.latest_payment?.actual_amount||0),0);
+  const totalCollected = active.reduce((s,g)=>s+(g.latest_payment?.paid_amount||0),0);
+  const totalBalance = active.reduce((s,g)=>s+(g.total_balance||0),0);
+  const overdue = allGuests.filter(g=>g.latest_payment?.status==='overdue').length;
+
+  const now = new Date();
+  const monthName = now.toLocaleString('default',{month:'long',year:'numeric'});
+
+  document.getElementById('pageContent').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card saffron clickable-card" onclick="navToPage('guests')" title="View Active Guests">
+        <div class="stat-card-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-value">${allGuests.filter(g=>g.status==='active').length}</div>
+        <div class="stat-label">Active Guests</div>
+        <div class="stat-hint">Click to view all guests</div>
+      </div>
+      <div class="stat-card green clickable-card" onclick="navToPage('payments')" title="View Collected Payments">
+        <div class="stat-card-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
+        <div class="stat-value">₹${fmtAmt(totalCollected)}</div>
+        <div class="stat-label">Collected — ${monthName}</div>
+        <div class="stat-hint">Click to view payments</div>
+      </div>
+      <div class="stat-card danger clickable-card" onclick="navToPage('pending')" title="View Pending Dues">
+        <div class="stat-card-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="stat-value">₹${fmtAmt(totalDue-totalCollected)}</div>
+        <div class="stat-label">Pending This Month</div>
+        <div class="stat-hint">Click to view dues</div>
+      </div>
+      <div class="stat-card warning clickable-card" onclick="navToPage('pending')" title="View Overdue Payments">
+        <div class="stat-card-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+        <div class="stat-value">${overdue}</div>
+        <div class="stat-label">Overdue Payments</div>
+        <div class="stat-hint">Click to view overdue</div>
+      </div>
+      <div class="stat-card saffron clickable-card" onclick="navToPage('rooms')" title="View Rooms">
+        <div class="stat-card-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="stat-icon"><i class="fas fa-door-open"></i></div>
+        <div class="stat-value">${allRooms.length}</div>
+        <div class="stat-label">Total Rooms</div>
+        <div class="stat-hint">Click to view rooms</div>
+      </div>
+      <div class="stat-card green clickable-card" onclick="navToPage('pending')" title="View Outstanding Balance">
+        <div class="stat-card-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+        <div class="stat-value">₹${fmtAmt(totalBalance)}</div>
+        <div class="stat-label">Total Outstanding Balance</div>
+        <div class="stat-hint">Click to view dues</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px">
+      <div>
+        <div class="section-header">
+          <h3>Recent Activity</h3>
+          <button class="btn btn-outline btn-sm" onclick="navToPage('guests')">
+            View All <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+        <div class="table-wrap clickable-section" onclick="navToPage('guests')" title="Click to open Guests page" style="cursor:pointer">
+          <div class="section-click-hint"><i class="fas fa-external-link-alt"></i> Click to open full Guests page</div>
+          <table>
+            <thead><tr><th>Guest</th><th>Room</th><th>Status</th><th>Balance</th></tr></thead>
+            <tbody>
+              ${allGuests.slice(0,6).map(g=>`
+                <tr>
+                  <td><div class="guest-name">${g.full_name}</div><div class="guest-sub">${g.phone}</div></td>
+                  <td><b>${g.room_number}</b> <span class="share-badge">${g.sharing_type}</span></td>
+                  <td>${paymentBadge(g.latest_payment?.status||'pending')}</td>
+                  <td class="${g.total_balance>0?'amount-balance':'amount-zero'}">₹${fmtAmt(g.total_balance)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="section-header">
+          <h3>Room Occupancy</h3>
+          <button class="btn btn-outline btn-sm" onclick="navToPage('rooms')">
+            View All <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="section-click-hint rooms-hint" onclick="navToPage('rooms')" style="cursor:pointer;padding:8px 12px;background:var(--saffron-dim);border:1px dashed var(--saffron);border-radius:8px;font-size:12px;color:var(--saffron);text-align:center">
+            <i class="fas fa-external-link-alt"></i> Click any room or this bar to open Rooms page
+          </div>
+          ${allRooms.map(r=>{
+            const pct = r.total_capacity>0 ? Math.round(r.occupied_count/r.total_capacity*100):0;
+            return `<div class="room-card" style="padding:14px 16px" onclick="navToPage('rooms')">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span style="font-weight:700">Room ${r.room_number}</span>
+                <span class="badge ${pct===100?'badge-overdue':'badge-active'}">${r.occupied_count}/${r.total_capacity}</span>
+              </div>
+              <div class="occupancy-bar"><div class="occupancy-fill ${pct===100?'full':''}" style="width:${pct}%"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-top:6px">
+                <span>${sharingLabel(r.sharing_type)} Sharing</span>
+                <span>₹${fmtAmt(r.monthly_rent)}/mo</span>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ─── Guests ───────────────────────────────────────────────────────
+function renderGuests(guests) {
+  document.getElementById('pageContent').innerHTML = `
+    <div class="section-header">
+      <h3>All Guests (${guests.length})</h3>
+      <div class="filter-bar">
+        <select class="filter-select" onchange="filterGuests(this.value,'status')">
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="notice">Notice</option>
+          <option value="vacated">Vacated</option>
+        </select>
+        <select class="filter-select" onchange="filterGuests(this.value,'sharing')">
+          <option value="">All Sharing</option>
+          <option value="1">Single</option>
+          <option value="2">Double</option>
+          <option value="3">Triple</option>
+          <option value="4">Quad</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="openAddGuestModal()"><i class="fas fa-plus"></i> Add Guest</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Guest</th>
+            <th>Room</th>
+            <th>Sharing</th>
+            <th>Join Date</th>
+            <th>Monthly Rent</th>
+            <th>Actual Payment</th>
+            <th>Balance</th>
+            <th>Payment Status</th>
+            <th>Guest Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${guests.length===0?`<tr><td colspan="11"><div class="empty-state"><i class="fas fa-users"></i><p>No guests found</p></div></td></tr>`:''}
+          ${guests.map((g,i)=>{
+            const lp = g.latest_payment;
+            const today = new Date();
+            const joinDate = new Date(g.join_date);
+            const monthsStayed = Math.floor((today - joinDate) / (30*24*3600*1000));
+            return `<tr>
+              <td style="color:var(--text-dim)">${i+1}</td>
+              <td>
+                <div class="guest-name">${g.full_name}</div>
+                <div class="guest-sub"><i class="fas fa-phone" style="font-size:10px"></i> ${g.phone}</div>
+                ${g.email?`<div class="guest-sub"><i class="fas fa-envelope" style="font-size:10px"></i> ${g.email}</div>`:''}
+              </td>
+              <td><b style="font-size:16px">${g.room_number}</b></td>
+              <td><span class="share-badge">${g.sharing_type}</span> <span style="font-size:12px;color:var(--text-muted)">${sharingLabel(g.sharing_type)}</span></td>
+              <td>
+                <div>${fmtDate(g.join_date)}</div>
+                <div style="font-size:11px;color:var(--text-muted)">${monthsStayed} months</div>
+              </td>
+              <td class="amount-due">₹${fmtAmt(g.monthly_rent)}</td>
+              <td class="amount-paid">₹${fmtAmt(lp?.paid_amount||0)}</td>
+              <td class="${(lp?.balance_amount||0)>0?'amount-balance':'amount-zero'}">₹${fmtAmt(lp?.balance_amount||0)}</td>
+              <td>${paymentBadge(lp?.status||'pending')}</td>
+              <td>${guestStatusBadge(g.status)}</td>
+              <td>
+                <div class="actions">
+                  <button class="icon-btn" onclick="viewGuest(${g.id})" title="View Details"><i class="fas fa-eye"></i></button>
+                  <button class="icon-btn pay" onclick="openPaymentModal(${g.id})" title="Record Payment"><i class="fas fa-rupee-sign"></i></button>
+                  <button class="icon-btn" onclick="editGuest(${g.id})" title="Edit"><i class="fas fa-edit"></i></button>
+                  <button class="icon-btn del" onclick="deleteGuest(${g.id})" title="Delete"><i class="fas fa-trash"></i></button>
+                </div>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+let activeFilters = {};
+function filterGuests(val, type) {
+  if(val) activeFilters[type] = val;
+  else delete activeFilters[type];
+  let filtered = [...allGuests];
+  if(activeFilters.status) filtered = filtered.filter(g=>g.status===activeFilters.status);
+  if(activeFilters.sharing) filtered = filtered.filter(g=>g.sharing_type===activeFilters.sharing);
+  renderGuests(filtered);
+}
+
+function handleSearch(q) {
+  if(!q) { renderGuests(allGuests); return; }
+  const lq = q.toLowerCase();
+  const filtered = allGuests.filter(g=>
+    g.full_name.toLowerCase().includes(lq) ||
+    g.phone.includes(lq) ||
+    g.room_number.includes(lq) ||
+    (g.email||'').toLowerCase().includes(lq)
+  );
+  renderGuests(filtered);
+}
+
+// ─── Rooms ────────────────────────────────────────────────────────
+function renderRooms() {
+  document.getElementById('pageContent').innerHTML = `
+    <div class="section-header">
+      <h3>Rooms Overview</h3>
+      <div class="filter-bar">
+        <select class="filter-select" onchange="filterRooms(this.value)">
+          <option value="">All Types</option>
+          <option value="1">Single</option>
+          <option value="2">Double</option>
+          <option value="3">Triple</option>
+          <option value="4">Quad</option>
+        </select>
+      </div>
+    </div>
+    <div class="rooms-grid" id="roomsGrid">
+      ${allRooms.map(r=>{
+        const pct = r.total_capacity>0?Math.round(r.occupied_count/r.total_capacity*100):0;
+        const isFull = r.occupied_count >= r.total_capacity;
+        return `<div class="room-card">
+          <div class="room-card-header">
+            <div>
+              <div style="font-size:11px;color:var(--text-dim);margin-bottom:2px">Floor ${r.floor}</div>
+              <div class="room-num">Room ${r.room_number}</div>
+            </div>
+            <span class="room-type-badge">${sharingLabel(r.sharing_type)}</span>
+          </div>
+          <div class="room-occupancy">
+            <div style="display:flex;justify-content:space-between;font-size:13px">
+              <span style="color:var(--text-muted)">Occupancy</span>
+              <span class="${isFull?'amount-balance':'amount-paid'}">${r.occupied_count}/${r.total_capacity} beds</span>
+            </div>
+            <div class="occupancy-bar">
+              <div class="occupancy-fill ${isFull?'full':''}" style="width:${pct}%"></div>
+            </div>
+          </div>
+          <div class="room-info">
+            <div class="room-info-item">
+              <strong>₹${fmtAmt(r.monthly_rent)}</strong>
+              Per month
+            </div>
+            <div class="room-info-item">
+              <strong>${isFull?'Full':'Available'}</strong>
+              ${r.total_capacity-r.occupied_count} vacant
+            </div>
+          </div>
+          ${r.amenities?`<div style="margin-top:12px;font-size:12px;color:var(--text-dim)">${r.amenities}</div>`:''}
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function filterRooms(type) {
+  const filtered = type ? allRooms.filter(r=>r.sharing_type===type) : allRooms;
+  document.getElementById('roomsGrid').innerHTML = filtered.map(r=>{
+    const pct = r.total_capacity>0?Math.round(r.occupied_count/r.total_capacity*100):0;
+    const isFull = r.occupied_count >= r.total_capacity;
+    return `<div class="room-card">
+      <div class="room-card-header">
+        <div><div style="font-size:11px;color:var(--text-dim)">Floor ${r.floor}</div><div class="room-num">Room ${r.room_number}</div></div>
+        <span class="room-type-badge">${sharingLabel(r.sharing_type)}</span>
+      </div>
+      <div class="room-occupancy">
+        <div style="display:flex;justify-content:space-between;font-size:13px">
+          <span style="color:var(--text-muted)">Occupancy</span>
+          <span class="${isFull?'amount-balance':'amount-paid'}">${r.occupied_count}/${r.total_capacity}</span>
+        </div>
+        <div class="occupancy-bar"><div class="occupancy-fill ${isFull?'full':''}" style="width:${pct}%"></div></div>
+      </div>
+      <div class="room-info">
+        <div class="room-info-item"><strong>₹${fmtAmt(r.monthly_rent)}</strong>Per month</div>
+        <div class="room-info-item"><strong>${isFull?'Full':'Available'}</strong>${r.total_capacity-r.occupied_count} vacant</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── Payments ─────────────────────────────────────────────────────
+function renderPayments() {
+  const payments = allGuests.map(g=>({...g.latest_payment, guest_name:g.full_name, room_number:g.room_number, sharing_type:g.sharing_type, phone:g.phone})).filter(Boolean);
+  document.getElementById('pageContent').innerHTML = `
+    <div class="section-header">
+      <h3>Payment Records — ${new Date().toLocaleString('default',{month:'long',year:'numeric'})}</h3>
+      <div class="filter-bar">
+        <select class="filter-select" onchange="filterPaymentsTable(this.value)">
+          <option value="">All Status</option>
+          <option value="paid">Paid</option>
+          <option value="partial">Partial</option>
+          <option value="pending">Pending</option>
+          <option value="overdue">Overdue</option>
+        </select>
+        <button class="btn btn-warning btn-sm" onclick="generateMonthlyPayments()"><i class="fas fa-calendar-plus"></i> Generate Monthly</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="paymentsTable">
+        <thead>
+          <tr>
+            <th>#</th><th>Guest</th><th>Room</th><th>Due Date</th>
+            <th>Amount Due</th><th>Paid</th><th>Balance</th><th>Mode</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${payments.map((p,i)=>`
+            <tr>
+              <td style="color:var(--text-dim)">${i+1}</td>
+              <td><div class="guest-name">${p.guest_name}</div><div class="guest-sub">${p.phone||''}</div></td>
+              <td><b>${p.room_number}</b> <span class="share-badge">${p.sharing_type}</span></td>
+              <td style="font-size:13px">${fmtDate(p.due_date)}</td>
+              <td class="amount-due">₹${fmtAmt(p.actual_amount)}</td>
+              <td class="amount-paid">₹${fmtAmt(p.paid_amount)}</td>
+              <td class="${p.balance_amount>0?'amount-balance':'amount-zero'}">₹${fmtAmt(p.balance_amount)}</td>
+              <td>${p.payment_mode?`<span class="badge badge-active">${p.payment_mode.toUpperCase()}</span>`:'—'}</td>
+              <td>${paymentBadge(p.status)}</td>
+              <td>
+                <button class="icon-btn pay" onclick="openPaymentModalById(${p.id})" title="Update Payment"><i class="fas fa-rupee-sign"></i></button>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function filterPaymentsTable(status) {
+  // Re-render with filter
+  const payments = allGuests.map(g=>({...g.latest_payment, guest_name:g.full_name, room_number:g.room_number, sharing_type:g.sharing_type, phone:g.phone})).filter(p=>p&&(!status||p.status===status));
+  const tbody = document.querySelector('#paymentsTable tbody');
+  if(tbody) tbody.innerHTML = payments.map((p,i)=>`
+    <tr>
+      <td style="color:var(--text-dim)">${i+1}</td>
+      <td><div class="guest-name">${p.guest_name}</div></td>
+      <td><b>${p.room_number}</b></td>
+      <td style="font-size:13px">${fmtDate(p.due_date)}</td>
+      <td class="amount-due">₹${fmtAmt(p.actual_amount)}</td>
+      <td class="amount-paid">₹${fmtAmt(p.paid_amount)}</td>
+      <td class="${p.balance_amount>0?'amount-balance':'amount-zero'}">₹${fmtAmt(p.balance_amount)}</td>
+      <td>${p.payment_mode?`<span class="badge badge-active">${p.payment_mode.toUpperCase()}</span>`:'—'}</td>
+      <td>${paymentBadge(p.status)}</td>
+      <td><button class="icon-btn pay" onclick="openPaymentModalById(${p.id})"><i class="fas fa-rupee-sign"></i></button></td>
+    </tr>`).join('');
+}
+
+// ─── Pending / Dues ───────────────────────────────────────────────
+function renderPending() {
+  const pending = allGuests.filter(g=>g.latest_payment&&['pending','partial','overdue'].includes(g.latest_payment.status));
+  const total = pending.reduce((s,g)=>s+(g.latest_payment?.balance_amount||0),0);
+
+  document.getElementById('pageContent').innerHTML = `
+    <div style="background:var(--danger-dim);border:1px solid var(--danger);border-radius:var(--radius);padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-weight:700;color:var(--danger)"><i class="fas fa-exclamation-triangle"></i> Outstanding Dues</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px">${pending.length} guests have pending/overdue payments</div>
+      </div>
+      <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--danger)">₹${fmtAmt(total)}</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Guest</th><th>Phone</th><th>Room</th><th>Sharing</th><th>Payment Month</th><th>Amount Due</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${pending.length===0?`<tr><td colspan="11"><div class="empty-state"><i class="fas fa-check-circle" style="color:var(--paid-green)"></i><p>All payments are up to date! 🎉</p></div></td></tr>`:''}
+          ${pending.map((g,i)=>{
+            const lp = g.latest_payment;
+            return `<tr>
+              <td style="color:var(--text-dim)">${i+1}</td>
+              <td><div class="guest-name">${g.full_name}</div></td>
+              <td><a href="tel:${g.phone}" style="color:var(--saffron);text-decoration:none">${g.phone}</a></td>
+              <td><b>${g.room_number}</b></td>
+              <td><span class="share-badge">${g.sharing_type}</span></td>
+              <td style="font-size:13px">${fmtMonthYear(lp.payment_month)}</td>
+              <td class="amount-due">₹${fmtAmt(lp.actual_amount)}</td>
+              <td class="amount-paid">₹${fmtAmt(lp.paid_amount)}</td>
+              <td class="amount-balance">₹${fmtAmt(lp.balance_amount)}</td>
+              <td>${paymentBadge(lp.status)}</td>
+              <td>
+                <button class="btn btn-sm btn-success" onclick="openPaymentModal(${g.id})">
+                  <i class="fas fa-rupee-sign"></i> Collect
+                </button>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ─── Guest Modal ──────────────────────────────────────────────────
+function openAddGuestModal() {
+  document.getElementById('guestId').value = '';
+  document.getElementById('guestModalTitle').textContent = 'Add New Guest';
+  ['gFullName','gPhone','gEmail','gAadhaar','gEmergencyName','gEmergencyPhone','gNotes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('gJoinDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('gRent').value = '';
+  document.getElementById('gDeposit').value = '';
+
+  // Populate rooms
+  const roomSel = document.getElementById('gRoom');
+  roomSel.innerHTML = '<option value="">Select Room</option>' + allRooms.filter(r=>r.occupied_count<r.total_capacity).map(r=>`<option value="${r.id}">Room ${r.room_number} — ${sharingLabel(r.sharing_type)} (${r.total_capacity-r.occupied_count} available) — ₹${fmtAmt(r.monthly_rent)}/mo</option>`).join('');
+  roomSel.onchange = function() {
+    const room = allRooms.find(r=>r.id==this.value);
+    if(room) { document.getElementById('gRent').value = room.monthly_rent; document.getElementById('gDeposit').value = room.monthly_rent; }
+  };
+  openModal('guestModal');
+}
+
+function editGuest(id) {
+  const g = allGuests.find(x=>x.id===id);
+  if(!g) return;
+  document.getElementById('guestId').value = id;
+  document.getElementById('guestModalTitle').textContent = 'Edit Guest';
+  document.getElementById('gFullName').value = g.full_name;
+  document.getElementById('gPhone').value = g.phone;
+  document.getElementById('gEmail').value = g.email||'';
+  document.getElementById('gJoinDate').value = g.join_date;
+  document.getElementById('gRent').value = g.monthly_rent;
+  document.getElementById('gDeposit').value = g.security_deposit;
+  const roomSel = document.getElementById('gRoom');
+  roomSel.innerHTML = '<option value="">Select Room</option>' + allRooms.map(r=>`<option value="${r.id}" ${r.id===g.room_id?'selected':''}>Room ${r.room_number} — ${sharingLabel(r.sharing_type)}</option>`).join('');
+  openModal('guestModal');
+}
+
+function saveGuest() {
+  const id = document.getElementById('guestId').value;
+  const name = document.getElementById('gFullName').value.trim();
+  const phone = document.getElementById('gPhone').value.trim();
+  const roomId = document.getElementById('gRoom').value;
+  const joinDate = document.getElementById('gJoinDate').value;
+  const rent = document.getElementById('gRent').value;
+  if(!name||!phone||!roomId||!joinDate||!rent) { showToast('Please fill all required fields','error'); return; }
+
+  const room = allRooms.find(r=>r.id==roomId);
+  const newGuest = {
+    id: id ? parseInt(id) : allGuests.length+1,
+    full_name: name, phone, email: document.getElementById('gEmail').value||null,
+    room_id: parseInt(roomId), room_number: room?.room_number||'', sharing_type: room?.sharing_type||'1',
+    floor: room?.floor||1, join_date: joinDate,
+    monthly_rent: parseFloat(rent), security_deposit: parseFloat(document.getElementById('gDeposit').value)||0,
+    status:'active', total_paid:0, total_due:0, total_balance:0,
+    latest_payment: {payment_month:new Date().toISOString().slice(0,8)+'01',actual_amount:parseFloat(rent),paid_amount:0,balance_amount:parseFloat(rent),status:'pending',due_date:new Date().toISOString().slice(0,8)+'05'}
+  };
+
+  if(id) {
+    const idx = allGuests.findIndex(g=>g.id===parseInt(id));
+    if(idx>=0) allGuests[idx] = {...allGuests[idx],...newGuest};
+    showToast('Guest updated successfully','success');
+  } else {
+    allGuests.push(newGuest);
+    if(room) room.occupied_count++;
+    showToast('Guest added successfully','success');
+  }
+
+  updateBadges();
+  closeModal('guestModal');
+  renderGuests(allGuests);
+}
+
+function deleteGuest(id) {
+  if(!confirm('Are you sure you want to remove this guest?')) return;
+  const idx = allGuests.findIndex(g=>g.id===id);
+  if(idx>=0) {
+    const room = allRooms.find(r=>r.id===allGuests[idx].room_id);
+    if(room && room.occupied_count>0) room.occupied_count--;
+    allGuests.splice(idx,1);
+    updateBadges();
+    renderGuests(allGuests);
+    showToast('Guest removed','success');
+  }
+}
+
+function viewGuest(id) {
+  const g = allGuests.find(x=>x.id===id);
+  if(!g) return;
+  const lp = g.latest_payment;
+  document.getElementById('guestDetailBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+      <div>
+        <div class="form-divider">Personal Info</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div><span style="color:var(--text-muted);font-size:12px">Name</span><div style="font-weight:600">${g.full_name}</div></div>
+          <div><span style="color:var(--text-muted);font-size:12px">Phone</span><div><a href="tel:${g.phone}" style="color:var(--saffron)">${g.phone}</a></div></div>
+          <div><span style="color:var(--text-muted);font-size:12px">Email</span><div>${g.email||'—'}</div></div>
+          <div><span style="color:var(--text-muted);font-size:12px">Status</span><div>${guestStatusBadge(g.status)}</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="form-divider">Room & Rent</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div><span style="color:var(--text-muted);font-size:12px">Room</span><div style="font-weight:700;font-size:18px">${g.room_number} <span class="share-badge">${g.sharing_type}</span></div></div>
+          <div><span style="color:var(--text-muted);font-size:12px">Sharing Type</span><div>${sharingLabel(g.sharing_type)} Sharing</div></div>
+          <div><span style="color:var(--text-muted);font-size:12px">Join Date</span><div>${fmtDate(g.join_date)}</div></div>
+          <div><span style="color:var(--text-muted);font-size:12px">Monthly Rent</span><div style="font-weight:700;color:var(--saffron)">₹${fmtAmt(g.monthly_rent)}</div></div>
+          <div><span style="color:var(--text-muted);font-size:12px">Security Deposit</span><div>₹${fmtAmt(g.security_deposit)}</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="form-divider">Current Month Payment</div>
+    ${lp?`
+    <div style="background:var(--navy-soft);border-radius:10px;padding:16px;margin-bottom:16px">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center">
+        <div><div style="font-size:12px;color:var(--text-muted)">Amount Due</div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700">₹${fmtAmt(lp.actual_amount)}</div></div>
+        <div><div style="font-size:12px;color:var(--text-muted)">Amount Paid</div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--paid-green)">₹${fmtAmt(lp.paid_amount)}</div></div>
+        <div><div style="font-size:12px;color:var(--text-muted)">Balance</div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:${lp.balance_amount>0?'var(--danger)':'var(--paid-green)'}">₹${fmtAmt(lp.balance_amount)}</div></div>
+      </div>
+      <div style="text-align:center;margin-top:12px">${paymentBadge(lp.status)}</div>
+    </div>
+    `:'<div style="color:var(--text-muted);font-size:14px;padding:12px">No payment records for this month</div>'}
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-primary btn-sm" onclick="closeModal('guestDetailModal');openPaymentModal(${g.id})"><i class="fas fa-rupee-sign"></i> Record Payment</button>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('guestDetailModal');editGuest(${g.id})"><i class="fas fa-edit"></i> Edit Guest</button>
+    </div>
+  `;
+  openModal('guestDetailModal');
+}
+
+// ─── Payment Modal ────────────────────────────────────────────────
+function openPaymentModal(guestId) {
+  const g = allGuests.find(x=>x.id===guestId);
+  if(!g) return;
+  const lp = g.latest_payment;
+  document.getElementById('pmPaymentId').value = lp?.id||'';
+  document.getElementById('paymentGuestInfo').innerHTML = `
+    <b>${g.full_name}</b> &nbsp;·&nbsp; Room <b>${g.room_number}</b> &nbsp;·&nbsp; ${sharingLabel(g.sharing_type)} Sharing
+    <br><span style="font-size:12px;color:var(--text-muted)">Month: ${fmtMonthYear(lp?.payment_month||new Date().toISOString().slice(0,7)+'-01')}</span>
+  `;
+  document.getElementById('pmActualAmount').value = lp?.actual_amount||g.monthly_rent;
+  document.getElementById('pmPaidAmount').value = lp?.paid_amount||'';
+  document.getElementById('pmPaymentDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('pmPaymentMode').value = 'cash';
+  document.getElementById('pmTransactionId').value = '';
+  document.getElementById('pmRemarks').value = '';
+  document.getElementById('paymentModalTitle').textContent = `Payment — ${g.full_name}`;
+  // Store guest id for save
+  document.getElementById('pmPaymentId').dataset.guestId = guestId;
+  openModal('paymentModal');
+}
+
+function openPaymentModalById(paymentId) {
+  const g = allGuests.find(x=>x.latest_payment?.id===paymentId);
+  if(g) openPaymentModal(g.id);
+}
+
+function savePayment() {
+  const guestId = parseInt(document.getElementById('pmPaymentId').dataset.guestId);
+  const paid = parseFloat(document.getElementById('pmPaidAmount').value)||0;
+  const mode = document.getElementById('pmPaymentMode').value;
+  const g = allGuests.find(x=>x.id===guestId);
+  if(!g) return;
+
+  const due = g.latest_payment?.actual_amount||g.monthly_rent;
+  let newStatus = paid>=due?'paid':paid>0?'partial':'pending';
+  g.latest_payment = {
+    ...(g.latest_payment||{}),
+    paid_amount: paid,
+    balance_amount: due - paid,
+    payment_date: document.getElementById('pmPaymentDate').value,
+    payment_mode: mode,
+    transaction_id: document.getElementById('pmTransactionId').value,
+    remarks: document.getElementById('pmRemarks').value,
+    status: newStatus
+  };
+  g.total_paid = (g.total_paid||0) + paid;
+  g.total_balance = Math.max(0, g.total_balance - paid);
+
+  updateBadges();
+  closeModal('paymentModal');
+  showToast(`Payment of ₹${fmtAmt(paid)} recorded for ${g.full_name}`,'success');
+  // Refresh current page
+  const activeNav = document.querySelector('.nav-item.active');
+  if(activeNav) activeNav.click();
+}
+
+function generateMonthlyPayments() {
+  const now = new Date();
+  const month = now.toLocaleString('default',{month:'long',year:'numeric'});
+  showToast(`Monthly payment records generated for ${month}`,'success');
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────
+function fmtAmt(n) {
+  const num = parseFloat(n)||0;
+  if(num>=100000) return (num/100000).toFixed(1)+'L';
+  return num.toLocaleString('en-IN');
+}
+
+function fmtDate(d) {
+  if(!d) return '—';
+  return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function fmtMonthYear(d) {
+  if(!d) return '—';
+  return new Date(d).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+}
+
+function sharingLabel(t) {
+  return {1:'Single',2:'Double',3:'Triple',4:'Quad'}[t]||t;
+}
+
+function paymentBadge(s) {
+  const map = {paid:'badge-paid',partial:'badge-partial',pending:'badge-pending',overdue:'badge-overdue'};
+  const icons = {paid:'fa-check',partial:'fa-adjust',pending:'fa-clock',overdue:'fa-exclamation-triangle'};
+  return `<span class="badge ${map[s]||'badge-pending'}"><i class="fas ${icons[s]||'fa-clock'}"></i> ${(s||'pending').toUpperCase()}</span>`;
+}
+
+function guestStatusBadge(s) {
+  const map = {active:'badge-active',vacated:'badge-vacated',notice:'badge-notice'};
+  return `<span class="badge ${map[s]||'badge-active'}">${(s||'active').toUpperCase()}</span>`;
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIcon').className = 'toast-icon fas ' + (type==='success'?'fa-check-circle':'fa-times-circle');
+  t.className = `toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'), 3500);
+}
+
+// Enter key login
+document.addEventListener('keydown', e => {
+  if(e.key==='Enter' && document.getElementById('loginScreen').style.display!=='none') doLogin();
+});
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click', e=>{
+    if(e.target===overlay) overlay.classList.remove('open');
+  });
+});
+</script>
+</body>
+</html>
